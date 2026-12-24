@@ -73,6 +73,48 @@ return function(ctx: Test.TestContext)
 			ctx:Expect(tbl.Cleaned):ToBe(true)
 		end)
 
+		ctx:Test("should clean up remaining objects if a cleanup method errors", function()
+			local tbl = { Destroyed = false }
+			function tbl:Destroy()
+				self.Destroyed = true
+			end
+			trove:Add({
+				Destroy = function()
+					error("cleanup error")
+				end,
+			})
+			trove:Add(tbl)
+			ctx:Expect(function()
+				trove:Clean()
+			end)
+				:Not()
+				:ToThrow()
+			ctx:Expect(tbl.Destroyed):ToBe(true)
+			ctx:Expect(function()
+				trove:Add(function() end)
+			end)
+				:Not()
+				:ToThrow()
+		end)
+
+		ctx:Test("should not wait for a cleanup method that yields", function()
+			local tbl = { Destroyed = false }
+			function tbl:Destroy()
+				self.Destroyed = true
+			end
+			local finished = false
+			trove:Add({
+				Destroy = function()
+					task.wait()
+					finished = true
+				end,
+			})
+			trove:Add(tbl)
+			trove:Clean()
+			ctx:Expect(finished):ToBe(false)
+			ctx:Expect(tbl.Destroyed):ToBe(true)
+		end)
+
 		ctx:Test("should return the object passed to add", function()
 			local part = Instance.new("Part")
 			local part2 = trove:Add(part)

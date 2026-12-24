@@ -245,6 +245,10 @@ local function getObjectCleanupFunction(object: any, cleanupMethod: string?)
 	error(`failed to get cleanup function for object {t}: {object}`, 3)
 end
 
+local function callCleanupMethod(object: any, cleanupMethod: string)
+	object[cleanupMethod](object)
+end
+
 local function assertPromiseLike(object: any)
 	if
 		typeof(object) ~= "table"
@@ -723,7 +727,7 @@ function Trove._cleanupObject(_self: TroveInternal, object: any, cleanupMethod: 
 	elseif cleanupMethod == THREAD_MARKER then
 		pcall(task.cancel, object)
 	else
-		object[cleanupMethod](object)
+		task.spawn(callCleanupMethod, object, cleanupMethod)
 	end
 end
 
