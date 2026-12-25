@@ -393,7 +393,7 @@ function Shake:Update(): (Vector3, Vector3, boolean)
 			done = true
 		else
 			-- Fade out
-			multiplierFadeOut = 1 - (dur - self.FadeInTime - self.SustainTime) / self.FadeOutTime
+			multiplierFadeOut = math.max(0, 1 - (dur - self.FadeInTime - self.SustainTime) / self.FadeOutTime)
 			if not self.Sustain and dur >= self.FadeInTime + self.SustainTime + self.FadeOutTime then
 				done = true
 			end
