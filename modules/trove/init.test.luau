@@ -138,7 +138,7 @@ return function(ctx: Test.TestContext)
 			part:Destroy()
 			ctx:Expect(connection.Connected):ToBe(false)
 		end)
-		
+
 		ctx:Test("should clean when attached instance leaves the hierarchy", function()
 			local part = Instance.new("Part")
 			part.Parent = workspace
@@ -153,7 +153,7 @@ return function(ctx: Test.TestContext)
 			ctx:Expect(connection.Connected):ToBe(false)
 			part:Destroy()
 		end)
-		
+
 		ctx:Test("should clean when attached instance is removed and immediately reparented", function()
 			local part = Instance.new("Part")
 			part.Parent = workspace
@@ -190,7 +190,7 @@ return function(ctx: Test.TestContext)
 			ctx:Expect(connection.Connected):ToBe(false)
 			folder:Destroy()
 		end)
-		
+
 		ctx:Test("should clean when an ancestor is removed and immediately reparented", function()
 			local folder = Instance.new("Folder")
 			folder.Parent = workspace
