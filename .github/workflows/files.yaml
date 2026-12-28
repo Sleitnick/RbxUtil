@@ -34,6 +34,7 @@ jobs:
           git add README.md
           if ! git diff --cached --quiet; then
             if [ "$IS_FORK" = "true" ]; then
+              git diff --cached
               echo "::error::Generated files are out of date; run the generators and commit the changes."
               exit 1
             fi
