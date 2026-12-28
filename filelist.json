@@ -30,7 +30,7 @@
       "name": "Component",
       "description": "Component class",
       "has_dependencies": true,
-      "version": "2.4.9",
+      "version": "2.4.10",
       "path": "modules/component",
       "files": [
         "init.luau"
