@@ -764,8 +764,10 @@ function Trove.AttachToInstance(self: TroveInternal, instance: Instance)
 		error("instance is not a descendant of the game hierarchy", 2)
 	end
 
-	return self:Connect(instance.Destroying, function()
-		self:Destroy()
+	return self:Connect(instance.AncestryChanged, function()
+		if not instance:IsDescendantOf(game) then
+			self:Destroy()
+		end
 	end)
 end
 
