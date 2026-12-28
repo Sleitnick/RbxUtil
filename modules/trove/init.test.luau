@@ -138,6 +138,39 @@ return function(ctx: Test.TestContext)
 			part:Destroy()
 			ctx:Expect(connection.Connected):ToBe(false)
 		end)
+		
+		ctx:Test("should clean when attached instance leaves the hierarchy", function()
+			local part = Instance.new("Part")
+			part.Parent = workspace
+			local cleaned = false
+			trove:Add(function()
+				cleaned = true
+			end)
+			local connection = trove:AttachToInstance(part)
+			part.Parent = nil
+			ctx:Expect(cleaned):ToBe(true)
+			ctx:Expect(connection.Connected):ToBe(false)
+			part:Destroy()
+		end)
+
+		ctx:Test("should clean when an ancestor leaves the hierarchy", function()
+			local folder = Instance.new("Folder")
+			folder.Parent = workspace
+			local part = Instance.new("Part")
+			part.Parent = workspace
+			local cleaned = false
+			trove:Add(function()
+				cleaned = true
+			end)
+			local connection = trove:AttachToInstance(part)
+			part.Parent = folder
+			ctx:Expect(cleaned):ToBe(false)
+			ctx:Expect(connection.Connected):ToBe(true)
+			folder.Parent = nil
+			ctx:Expect(cleaned):ToBe(true)
+			ctx:Expect(connection.Connected):ToBe(false)
+			folder:Destroy()
+		end)
 
 		ctx:Test("should fail to attach to instance not in hierarchy", function()
 			local part = Instance.new("Part")
