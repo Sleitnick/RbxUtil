@@ -16,6 +16,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.head_ref }}
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
       - name: Install Python
         uses: actions/setup-python@v5
         with:
@@ -24,12 +25,19 @@ jobs:
       - run: python build_list.py
       - name: Git
         shell: bash
+        env:
+          IS_FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add filelist.json
           git add README.md
           if ! git diff --cached --quiet; then
+            if [ "$IS_FORK" = "true" ]; then
+              git diff --cached
+              echo "::error::Generated files are out of date; run the generators and commit the changes."
+              exit 1
+            fi
             git commit -m "Automated file generation"
             git push
           fi
