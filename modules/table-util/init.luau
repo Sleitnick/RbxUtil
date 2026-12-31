@@ -351,10 +351,11 @@ local function Reduce<T, R>(t: { T }, predicate: (R, T, any, { T }) -> R, init: 
 			result = predicate(result, t[i], i, t)
 		end
 	else
-		local start = nil
+		local start: any = nil
 		if init == nil then
-			result = (next(t) :: any) :: R
-			start = result
+			local firstKey, firstValue = next(t)
+			result = (firstValue :: any) :: R
+			start = firstKey
 		end
 		for k, v in next, t, start :: any? do
 			result = predicate(result, v, k, t)
