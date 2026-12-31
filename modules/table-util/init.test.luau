@@ -140,6 +140,22 @@ return function(ctx: Test.TestContext)
 			ctx:Expect(reduced):ToBe(100)
 		end)
 
+		ctx:Test("should reduce dictionary without initial value", function()
+			local tbl = { a = 10, b = 20, c = 30 }
+			local reduced = TableUtil.Reduce(tbl, function(accum, value)
+				return accum + value
+			end)
+			ctx:Expect(reduced):ToBe(60)
+		end)
+
+		ctx:Test("should reduce dictionary with initial value", function()
+			local tbl = { a = 10, b = 20, c = 30 }
+			local reduced = TableUtil.Reduce(tbl, function(accum, value)
+				return accum + value
+			end, 40)
+			ctx:Expect(reduced):ToBe(100)
+		end)
+
 		ctx:Test("should reduce functions", function()
 			local function Square(x)
 				return x * x
