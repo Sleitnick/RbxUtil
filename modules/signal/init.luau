@@ -84,21 +84,21 @@ function Connection:Disconnect()
 	end
 	self.Connected = false
 
-	-- Unhook the node, but DON'T clear it. That way any fire calls that are
+	-- Unhook the node, but DON'T clear `_next`. That way any fire calls that are
 	-- currently sitting on this node will be able to iterate forwards off of
 	-- it, but any subsequent fire calls will not hit it, and it will be GCed
 	-- when no more fire calls are sitting on it.
-	if self._signal._handlerListHead == self then
-		self._signal._handlerListHead = self._next
+	local prev = self._prev
+	local next = self._next
+	if rawget(prev, "_handlerListHead") == self then
+		prev._handlerListHead = next
 	else
-		local prev = self._signal._handlerListHead
-		while prev and prev._next ~= self do
-			prev = prev._next
-		end
-		if prev then
-			prev._next = self._next
-		end
+		prev._next = next
 	end
+	if next then
+		next._prev = prev
+	end
+	self._prev = false
 end
 
 Connection.Destroy = Connection.Disconnect
@@ -213,17 +213,16 @@ end
 function Signal:Connect(fn)
 	local connection = setmetatable({
 		Connected = true,
-		_signal = self,
 		_fn = fn,
-		_next = false,
+		_next = self._handlerListHead,
+		-- The previous connection, or the signal itself for the first connection.
+		_prev = self,
 	}, Connection)
 
 	if self._handlerListHead then
-		connection._next = self._handlerListHead
-		self._handlerListHead = connection
-	else
-		self._handlerListHead = connection
+		self._handlerListHead._prev = connection
 	end
+	self._handlerListHead = connection
 
 	return connection
 end
@@ -293,6 +292,7 @@ function Signal:DisconnectAll()
 	local item = self._handlerListHead
 	while item do
 		item.Connected = false
+		item._prev = false
 		item = item._next
 	end
 	self._handlerListHead = false

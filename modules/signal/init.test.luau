@@ -186,5 +186,56 @@ return function(ctx: Test.TestContext)
 				return a == 3
 			end)):ToBe(true)
 		end)
+
+		ctx:Test("should keep the other connections in any disconnect order", function()
+			for _, order in { { 1, 2, 3 }, { 3, 2, 1 }, { 2, 1, 3 }, { 2, 3, 1 } } do
+				local fired = {}
+				local connections = {}
+				for i = 1, 3 do
+					connections[i] = signal:Connect(function()
+						fired[i] = true
+					end)
+				end
+				for removed, i in order do
+					connections[i]:Disconnect()
+					connections[i]:Disconnect()
+					ctx:Expect(NumConns()):ToBe(3 - removed)
+					table.clear(fired)
+					signal:Fire()
+					for j = 1, 3 do
+						ctx:Expect(fired[j] == true):ToBe(connections[j].Connected)
+					end
+				end
+			end
+		end)
+
+		ctx:Test("should still work if neighboring connections disconnected while firing", function()
+			local a = 0
+			local c1, c3
+			c1 = signal:Connect(function()
+				a += 1
+			end)
+			signal:Connect(function()
+				c1:Disconnect()
+				c3:Disconnect()
+				a += 1
+			end)
+			c3 = signal:Connect(function()
+				a += 1
+			end)
+			signal:Fire()
+			ctx:Expect(a):ToBe(2)
+			ctx:Expect(NumConns()):ToBe(1)
+		end)
+
+		ctx:Test("should be able to connect after disconnecting all", function()
+			local old = signal:Connect(function() end)
+			signal:DisconnectAll()
+			local new = signal:Connect(function() end)
+			old:Disconnect()
+			ctx:Expect(NumConns()):ToBe(1)
+			new:Disconnect()
+			ctx:Expect(NumConns()):ToBe(0)
+		end)
 	end)
 end
