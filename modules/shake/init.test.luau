@@ -234,6 +234,23 @@ return function(ctx: Test.TestContext)
 			ctx:Expect(duration):ToBeNear(0.4, 0.05)
 		end)
 
+		ctx:Test("should not shake past the end of the fade out", function()
+			local now = 0
+			local shake = Shake.new()
+			shake.FadeInTime = 0
+			shake.FadeOutTime = 0.1
+			shake.SustainTime = 0
+			shake.TimeFunction = function()
+				return now
+			end
+			shake:Start()
+			now = 1
+			local position, rotation, done = shake:Update()
+			ctx:Expect(done):ToBe(true)
+			ctx:Expect(position.Magnitude):ToBe(0)
+			ctx:Expect(rotation.Magnitude):ToBe(0)
+		end)
+
 		ctx:Test("should connect to signal", function()
 			local shake = Shake.new()
 			shake.SustainTime = 0.1
