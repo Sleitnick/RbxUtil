@@ -126,6 +126,12 @@ function Quaternion.lookRotation(forward: Vector3, upwards: Vector3?): Quaternio
 
 	local v1 = forward
 	local v2 = up:Cross(v1)
+	if v2.Magnitude < EPSILON then
+		-- `forward` and `upwards` are parallel, so pick any right vector perpendicular to them
+		local axis = if math.abs(v1.X) < 0.9 then Vector3.xAxis else Vector3.zAxis
+		v2 = axis - v1 * axis:Dot(v1)
+	end
+	v2 = v2.Unit
 	local v3 = v1:Cross(v2)
 
 	local m00 = v2.X
@@ -142,8 +148,9 @@ function Quaternion.lookRotation(forward: Vector3, upwards: Vector3?): Quaternio
 
 	if n8 > 0 then
 		local n = math.sqrt(n8 + 1)
+		local n1 = 0.5 / n
 
-		return Quaternion.new((m12 - m21) * n, (m20 - m02) * n, (m01 - m10) * n, n * 0.5)
+		return Quaternion.new((m12 - m21) * n1, (m20 - m02) * n1, (m01 - m10) * n1, 0.5 * n)
 	end
 
 	if m00 >= m11 and m00 >= m22 then
